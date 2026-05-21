@@ -9,18 +9,24 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    text: '#3b2417',              // Espresso Darkest Brown
+    background: '#f3e7d8',        // Creamy Latte Background
+    backgroundElement: '#ffffff', // Premium Card White
+    backgroundSelected: '#d7b89b',// Warm Latte Sand
+    textSecondary: '#6b3f2a',     // Medium Coffee Brown
+    primary: '#6b3f2a',           // Brand Primary Brown
+    accent: '#a06a4b',            // Caramel Highlight
+    border: '#d7b89b',            // Latte Sand Border
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    text: '#f3e7d8',              // Creamy Latte Text
+    background: '#21140e',        // Deep Roasted Espresso Backing
+    backgroundElement: '#3b2417', // Dark Espresso Card
+    backgroundSelected: '#6b3f2a',// Medium Coffee Selected
+    textSecondary: '#d7b89b',     // Warm Latte Sand Secondary
+    primary: '#d7b89b',           // Tan Call-To-Action
+    accent: '#a06a4b',            // Caramel Highlight
+    border: '#6b3f2a',            // Coffee Dark Border
   },
 } as const;
 
