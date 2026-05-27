@@ -1,8 +1,8 @@
-import React from 'react';
-import { View, StyleSheet, Platform, Dimensions, Pressable } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { Coordinate, useApp } from '@/context/AppContext';
 import { useTheme } from '@/hooks/use-theme';
-import { useApp, Coordinate } from '@/context/AppContext';
+import { SymbolView } from 'expo-symbols';
+import React from 'react';
+import { Dimensions, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from './themed-text';
 
 // Try to safely import MapView from react-native-maps

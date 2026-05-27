@@ -1,9 +1,9 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
 import React from 'react';
 import { useColorScheme } from 'react-native';
+import { Stack } from 'expo-router';
 
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
 import { AuthGateway } from '@/components/AuthGateway';
 import { AppProvider, useApp } from '@/context/AppContext';
 
@@ -22,18 +22,23 @@ function RootApp() {
   return (
     <>
       <AnimatedSplashOverlay />
-      <AppTabs />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="notification" options={{ presentation: 'card' }} />
+        <Stack.Screen name="checkout" options={{ presentation: 'card' }} />
+      </Stack>
     </>
   );
 }
 
-export default function TabLayout() {
+export default function RootLayout() {
   const colorScheme = useColorScheme();
   return (
     <AppProvider>
       <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <RootApp />
+         <RootApp />
       </ThemeProvider>
     </AppProvider>
   );
 }
+

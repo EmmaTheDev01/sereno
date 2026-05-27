@@ -418,10 +418,10 @@ function BillRow({ label, value, theme, bold, green }: { label: string; value: s
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginVertical: 4 }}>
       <ThemedText type="small" themeColor={bold ? undefined : 'textSecondary'}
-        style={bold ? { fontWeight: '850', fontSize: 13 } : { fontSize: 11 }}>
+        style={bold ? { fontWeight: '800', fontSize: 13 } : { fontSize: 11 }}>
         {label}
       </ThemedText>
-      <ThemedText type="smallBold" style={bold ? { color: theme.accent, fontSize: 14, fontWeight: '850' } : green ? { color: '#2e7d32', fontSize: 11 } : { fontSize: 11 }}>
+      <ThemedText type="smallBold" style={bold ? { color: theme.accent, fontSize: 14, fontWeight: '800' } : green ? { color: '#2e7d32', fontSize: 11 } : { fontSize: 11 }}>
         {value}
       </ThemedText>
     </View>

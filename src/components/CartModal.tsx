@@ -1,14 +1,22 @@
-import React, { useState } from 'react';
-import {
-  View, StyleSheet, Modal, Pressable, ScrollView,
-  Image, TextInput, Platform, Dimensions, ActivityIndicator,
-} from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { Spacing } from '@/constants/theme';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/hooks/use-theme';
-import { ThemedText } from './themed-text';
-import { Spacing } from '@/constants/theme';
+import { router } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Dimensions,
+  Image,
+  Modal,
+  Platform,
+  Pressable, ScrollView,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { RealMap } from './RealMap';
+import { ThemedText } from './themed-text';
 
 const { width } = Dimensions.get('window');
 
@@ -42,7 +50,7 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
   const [promoError, setPromoError] = useState('');
   const [promoSuccess, setPromoSuccess] = useState('');
   const [checkoutLoading, setCheckoutLoading] = useState(false);
-  const [checkoutSuccess, setCheckoutSuccess] = useState(false);
+
 
   const deliveryCost = cart.length > 0 ? deliveryFee : 0;
   const grandTotal = Math.max(0, cartSubtotal + deliveryCost + serviceFee - discountAmount);
@@ -69,17 +77,8 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
 
   const handleCheckout = () => {
     if (cart.length === 0) return;
-    setCheckoutLoading(true);
-    setTimeout(() => {
-      setCheckoutLoading(false);
-      setCheckoutSuccess(true);
-      createOrder();
-      setTimeout(() => {
-        setCheckoutSuccess(false);
-        onClose();
-        onNavigateToOrders();
-      }, 2000);
-    }, 1500);
+    onClose();
+    router.push('/checkout' as any);
   };
 
   const isOOZ = deliveryDistance > 5.0;
@@ -90,18 +89,6 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
         <Pressable style={styles.backdropPressable} onPress={onClose} />
 
         <View style={[styles.sheetContainer, { backgroundColor: theme.background }]}>
-          {/* Success Overlay */}
-          {checkoutSuccess && (
-            <View style={[styles.successOverlay, { backgroundColor: theme.background }]}>
-              <SymbolView tintColor={theme.accent} name="checkmark.circle.fill" size={80} />
-              <ThemedText type="subtitle" style={{ marginTop: Spacing.three, textAlign: 'center' }}>
-                Order Placed Successfully!
-              </ThemedText>
-              <ThemedText type="small" themeColor="textSecondary" style={{ marginTop: Spacing.one, textAlign: 'center' }}>
-                Preparing your delicious food...
-              </ThemedText>
-            </View>
-          )}
 
           <View style={[styles.dragHandle, { backgroundColor: theme.border + '80' }]} />
 
@@ -126,7 +113,7 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
           ) : (
             <>
               <ScrollView style={styles.cartList} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: Spacing.five }}>
-                
+
                 {/* ── Real delivery route map ─────────────────────────────── */}
                 <View style={[styles.mapCard, { backgroundColor: theme.background === '#21140e' ? '#160d08' : '#f0e8de', borderColor: theme.border + '40' }]}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: Spacing.two }}>
@@ -142,11 +129,11 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
 
                   {/* Render our safe cross-device RealMap */}
                   <View style={styles.mapContainer}>
-                    <RealMap 
-                      userCoords={userCoords} 
-                      restaurantCoords={restaurantCoords} 
-                      height={135} 
-                      interactive={false} 
+                    <RealMap
+                      userCoords={userCoords}
+                      restaurantCoords={restaurantCoords}
+                      height={135}
+                      interactive={false}
                     />
                   </View>
 
@@ -189,7 +176,7 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
                     <View style={styles.itemMeta}>
                       <ThemedText type="smallBold" numberOfLines={1} style={{ fontSize: 14 }}>{item.name}</ThemedText>
                       <ThemedText type="small" themeColor="textSecondary" style={{ marginVertical: 1, fontSize: 11 }}>{item.category}</ThemedText>
-                      
+
                       {/* Selection options / Customizations display */}
                       {item.selectedCustomizations && Object.keys(item.selectedCustomizations).length > 0 && (
                         <ThemedText type="small" themeColor="textSecondary" style={{ fontSize: 10, fontStyle: 'italic', marginBottom: 2 }}>
@@ -201,7 +188,7 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
                           + {item.selectedExtras.map(e => e.name).join(', ')}
                         </ThemedText>
                       )}
-                      
+
                       <ThemedText type="smallBold" style={{ color: theme.accent, fontSize: 13 }}>
                         RWF {item.price.toLocaleString()}
                       </ThemedText>
@@ -235,7 +222,7 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
                     <ThemedText style={{ color: theme.background, fontWeight: '700', fontSize: 13 }}>Apply</ThemedText>
                   </Pressable>
                 </View>
-                
+
                 {promoError.length > 0 && (
                   <View style={styles.promoResultRow}>
                     <SymbolView tintColor="#ef4444" name="exclamationmark.triangle.fill" size={12} />
@@ -274,8 +261,8 @@ export function CartModal({ visible, onClose, onNavigateToOrders }: CartModalPro
                   <View style={[styles.divider, { backgroundColor: theme.border + '40' }]} />
 
                   <View style={styles.breakdownRow}>
-                    <ThemedText type="default" style={{ fontWeight: '850' }}>Total Amount</ThemedText>
-                    <ThemedText type="default" style={{ fontWeight: '850', color: theme.accent }}>
+                    <ThemedText type="default" style={{ fontWeight: '800' }}>Total Amount</ThemedText>
+                    <ThemedText type="default" style={{ fontWeight: '800', color: theme.accent }}>
                       RWF {Math.round(grandTotal).toLocaleString()}
                     </ThemedText>
                   </View>

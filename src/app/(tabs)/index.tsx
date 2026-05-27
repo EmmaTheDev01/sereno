@@ -1,7 +1,7 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View, StyleSheet, ScrollView, Pressable, Image,
-  Platform, Dimensions, FlatList,
+  Platform, Dimensions, FlatList, Animated,
 } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import { useApp } from '@/context/AppContext';
@@ -57,8 +57,22 @@ export default function HomeScreen() {
   const [selectedItem, setSelectedItem] = useState<MenuItem | null>(null);
   const [activeSlide, setActiveSlide] = useState(0);
   const bannerRef = useRef<FlatList>(null);
+  const slideAnim = useRef(new Animated.Value(0)).current;
 
-  const categories = ['All', 'Food', 'Snacks', 'Drinks'];
+  // Auto-advance carousel every 4 seconds
+  useEffect(() => {
+    const SLIDE_COUNT = PROMOS.length;
+    const interval = setInterval(() => {
+      setActiveSlide(prev => {
+        const next = (prev + 1) % SLIDE_COUNT;
+        bannerRef.current?.scrollToIndex({ index: next, animated: true });
+        return next;
+      });
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const categories = ['All', 'Pizzas', 'Burgers', 'General Meals', 'Coffee', 'Soft Drinks'];
   const filteredItems = selectedCategory === 'All'
     ? menuItems
     : menuItems.filter(i => i.category === selectedCategory);
@@ -92,18 +106,27 @@ export default function HomeScreen() {
             pagingEnabled
             showsHorizontalScrollIndicator={false}
             keyExtractor={p => p.id}
+            scrollEventThrottle={16}
+            decelerationRate="fast"
+            snapToInterval={width - Spacing.three * 2}
             onMomentumScrollEnd={e => {
               const idx = Math.round(e.nativeEvent.contentOffset.x / (width - Spacing.three * 2));
               setActiveSlide(idx);
             }}
-            renderItem={({ item: promo }) => (
-              <View style={[styles.bannerCard, { backgroundColor: promo.color, width: width - Spacing.three * 2 }]}>
-                {/* Background texture ring */}
-                <View style={[styles.bannerRing, { borderColor: promo.accentColor + '25' }]} />
-                <View style={[styles.bannerRing2, { borderColor: promo.accentColor + '15' }]} />
+            renderItem={({ item: promo, index }) => (
+              <Animated.View
+                style={[
+                  styles.bannerCard,
+                  { backgroundColor: promo.color, width: width - Spacing.three * 2 },
+                ]}
+              >
+                {/* Decorative rings */}
+                <View style={[styles.bannerRing, { borderColor: promo.accentColor + '30' }]} />
+                <View style={[styles.bannerRing2, { borderColor: promo.accentColor + '18' }]} />
+                <View style={[styles.bannerRingSmall, { borderColor: promo.accentColor + '12' }]} />
 
                 <View style={styles.bannerContent}>
-                  <View style={[styles.promoTag, { backgroundColor: promo.accentColor + '30' }]}>
+                  <View style={[styles.promoTag, { backgroundColor: promo.accentColor + '35' }]}>
                     <ThemedText style={[styles.promoTagText, { color: promo.accentColor }]}>
                       {promo.tag}
                     </ThemedText>
@@ -111,7 +134,7 @@ export default function HomeScreen() {
                   <ThemedText style={[styles.bannerTitle, { color: '#f3e7d8' }]}>
                     {promo.title}
                   </ThemedText>
-                  <ThemedText style={[styles.bannerSubtitle, { color: '#f3e7d8cc' }]}>
+                  <ThemedText style={[styles.bannerSubtitle, { color: '#f3e7d8bb' }]}>
                     {promo.subtitle}
                   </ThemedText>
                   <Pressable style={[styles.bannerCta, { backgroundColor: promo.accentColor }]}>
@@ -122,8 +145,12 @@ export default function HomeScreen() {
                   </Pressable>
                 </View>
 
-                <Image source={{ uri: promo.image }} style={styles.bannerImage} />
-              </View>
+                <View style={styles.bannerImageWrap}>
+                  <Image source={{ uri: promo.image }} style={styles.bannerImage} />
+                  {/* Gradient edge fade */}
+                  <View style={[styles.bannerImageFade, { backgroundColor: promo.color }]} />
+                </View>
+              </Animated.View>
             )}
           />
 
@@ -132,12 +159,16 @@ export default function HomeScreen() {
             {PROMOS.map((_, i) => (
               <Pressable
                 key={i}
-                onPress={() => bannerRef.current?.scrollToIndex({ index: i, animated: true })}
+                onPress={() => {
+                  bannerRef.current?.scrollToIndex({ index: i, animated: true });
+                  setActiveSlide(i);
+                }}
                 style={[
                   styles.dot,
                   {
-                    backgroundColor: i === activeSlide ? theme.primary : theme.border + '50',
-                    width: i === activeSlide ? 20 : 6,
+                    backgroundColor: i === activeSlide ? theme.accent : theme.border + '60',
+                    width: i === activeSlide ? 24 : 6,
+                    opacity: i === activeSlide ? 1 : 0.5,
                   },
                 ]}
               />
@@ -320,26 +351,35 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     overflow: 'hidden',
-    height: 180,
+    height: 220,
     position: 'relative',
   },
   bannerRing: {
     position: 'absolute',
-    width: 250,
-    height: 250,
-    borderRadius: 125,
-    borderWidth: 40,
-    right: -60,
-    top: -60,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
+    borderWidth: 44,
+    right: -70,
+    top: -70,
   },
   bannerRing2: {
     position: 'absolute',
-    width: 160,
-    height: 160,
-    borderRadius: 80,
-    borderWidth: 30,
-    right: 60,
-    bottom: -60,
+    width: 180,
+    height: 180,
+    borderRadius: 90,
+    borderWidth: 32,
+    right: 50,
+    bottom: -70,
+  },
+  bannerRingSmall: {
+    position: 'absolute',
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 20,
+    right: 100,
+    top: -30,
   },
   bannerContent: {
     flex: 1,
@@ -382,10 +422,24 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   bannerImage: {
-    width: 130,
+    width: 140,
     height: '100%',
     resizeMode: 'cover',
     zIndex: 1,
+  },
+  bannerImageWrap: {
+    position: 'relative',
+    width: 140,
+    height: '100%',
+  },
+  bannerImageFade: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 20,
+    opacity: 0.6,
+    zIndex: 2,
   },
   dotsRow: {
     flexDirection: 'row',

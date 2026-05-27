@@ -1,13 +1,21 @@
-import React, { useState } from 'react';
-import {
-  View, StyleSheet, Pressable, TextInput, KeyboardAvoidingView,
-  Platform, ScrollView, Dimensions, ActivityIndicator, Alert
-} from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { Spacing } from '@/constants/theme';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/hooks/use-theme';
+import { SymbolView } from 'expo-symbols';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator, Alert,
+  Dimensions,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+  View
+} from 'react-native';
 import { ThemedText } from './themed-text';
-import { Spacing } from '@/constants/theme';
 
 const { width, height } = Dimensions.get('window');
 
@@ -88,7 +96,7 @@ export function AuthGateway() {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-      style={[styles.root, { backgroundColor: '#1d120c' }]} // Deep rich espresso coffee bean background
+      style={[styles.root, { backgroundColor: theme.background }]} // Background follows device theme
     >
       {/* Background ambient glowing rings */}
       <View style={[styles.glowRing, { borderColor: theme.primary + '18', top: -100, left: -100, width: 340, height: 340 }]} />
@@ -102,7 +110,7 @@ export function AuthGateway() {
           {/* Logo Brand Header */}
           <View style={styles.brandHeader}>
             <View style={[styles.logoPill, { backgroundColor: theme.primary }]}>
-              <SymbolView tintColor="#1d120c" name="cup.and.saucer.fill" size={24} />
+              <Image style={styles.logoImage} source={require('@/assets/icon.png')} />
             </View>
             <ThemedText style={[styles.brandTitle, { color: '#f3e7d8' }]}>SERENO</ThemedText>
             <ThemedText style={[styles.brandTagline, { color: '#d7b89b' }]}>Artisan Coffee & Warm Delights</ThemedText>
@@ -117,11 +125,11 @@ export function AuthGateway() {
               {mode === 'login' ? 'Welcome Back' : mode === 'register' ? 'Create Account' : 'Reset Password'}
             </ThemedText>
             <ThemedText type="small" themeColor="textSecondary" style={[styles.cardSub, { color: '#d7b89b80' }]}>
-              {mode === 'login' 
-                ? 'Sign in to access your custom brews and offers' 
-                : mode === 'register' 
-                ? 'Join our premium coffee club and receive rewards'
-                : 'Enter your email below to receive a secure recovery code'}
+              {mode === 'login'
+                ? 'Sign in to access your custom brews and offers'
+                : mode === 'register'
+                  ? 'Join our premium coffee club and receive rewards'
+                  : 'Enter your email below to receive a secure recovery code'}
             </ThemedText>
 
             {/* Form Fields */}
@@ -202,7 +210,7 @@ export function AuthGateway() {
               style={[styles.actionBtn, { backgroundColor: theme.primary }]}
             >
               {loading ? (
-                <ActivityIndicator size="small" color="#1d120c" />
+                <ActivityIndicator size="small" color={theme.text} />
               ) : (
                 <>
                   <ThemedText style={[styles.actionBtnText, { color: '#1d120c' }]}>
@@ -216,11 +224,11 @@ export function AuthGateway() {
             {/* Transition Option */}
             <View style={styles.footerRow}>
               <ThemedText style={{ color: '#d7b89b80', fontSize: 13 }}>
-                {mode === 'login' 
-                  ? "Don't have an account?" 
-                  : mode === 'register' 
-                  ? 'Already a club member?' 
-                  : 'Remembered your credentials?'}
+                {mode === 'login'
+                  ? "Don't have an account?"
+                  : mode === 'register'
+                    ? 'Already a club member?'
+                    : 'Remembered your credentials?'}
               </ThemedText>
               <Pressable
                 onPress={() => {
@@ -277,11 +285,19 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 8,
   },
+  logoImage: {
+    resizeMode: 'contain',
+    height: 60,
+    width: 60,
+  },
   brandTitle: {
     fontSize: 28,
     fontWeight: '900',
     marginTop: Spacing.two,
     letterSpacing: 2,
+    flexShrink: 1,
+    textAlign: 'center',
+    maxWidth: '80%',
   },
   brandTagline: {
     fontSize: 12,

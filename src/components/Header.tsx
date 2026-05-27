@@ -1,10 +1,11 @@
-import React from 'react';
-import { View, StyleSheet, Pressable, Platform, Dimensions } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { Spacing } from '@/constants/theme';
 import { useApp } from '@/context/AppContext';
 import { useTheme } from '@/hooks/use-theme';
+import { router, usePathname } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
+import React from 'react';
+import { Dimensions, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from './themed-text';
-import { Spacing } from '@/constants/theme';
 
 interface HeaderProps {
   onCartPress: () => void;
@@ -53,17 +54,22 @@ export function Header({ onCartPress, showSearch = false, searchQuery = '', setS
           {/* Action Icons */}
           <View style={styles.actionsContainer}>
             {/* Notification Bell */}
-            <Pressable style={[styles.iconButton, { backgroundColor: theme.backgroundSelected + '40' }]}>
-              <SymbolView
-                tintColor={theme.text}
-                name={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }}
-                size={20}
-              />
-              <View style={[styles.notificationDot, { backgroundColor: theme.accent }]} />
-            </Pressable>
+            {usePathname().startsWith('/notification') ? null : (
+              <Pressable
+                onPress={() => router.navigate('/notification')}
+                style={[styles.iconButton, { backgroundColor: theme.backgroundSelected + '40' }]}
+              >
+                <SymbolView
+                  tintColor={theme.text}
+                  name={{ ios: 'bell.fill', android: 'notifications', web: 'notifications' }}
+                  size={20}
+                />
+                <View style={[styles.notificationDot, { backgroundColor: theme.accent }]} />
+              </Pressable>
+            )}
 
             {/* Cart Button */}
-            <Pressable 
+            <Pressable
               onPress={onCartPress}
               style={[styles.iconButton, { backgroundColor: theme.primary }]}
             >

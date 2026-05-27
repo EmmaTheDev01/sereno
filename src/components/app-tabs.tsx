@@ -39,10 +39,10 @@ function CustomTabBar({ state, descriptors, navigation, theme }: any) {
       borderTopColor: theme.border + '40',
     }]}>
       {state.routes
-        .filter((route: any) => route.name !== 'explore')
+        .filter((route: any) => TAB_CONFIG.some(t => t.name === route.name))
         .map((route: any, index: number) => {
-          const cfg = TAB_CONFIG.find(t => t.name === route.name) ?? TAB_CONFIG[0];
-          const isFocused = state.index === state.routes.findIndex((r: any) => r.name === route.name);
+          const cfg = TAB_CONFIG.find(t => t.name === route.name)!;
+          const isFocused = state.routes[state.index]?.name === route.name;
 
           const onPress = () => {
             const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
@@ -65,7 +65,7 @@ function CustomTabBar({ state, descriptors, navigation, theme }: any) {
               )}
 
               <SymbolView
-                name={{ ios: cfg.icon, android: cfg.iconWeb, web: cfg.iconWeb }}
+                name={{ ios: cfg.icon, android: cfg.iconWeb, web: cfg.iconWeb } as any}
                 size={22}
                 tintColor={isFocused ? theme.primary : theme.textSecondary}
               />
